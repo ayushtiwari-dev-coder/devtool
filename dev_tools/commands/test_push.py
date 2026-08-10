@@ -255,7 +255,8 @@ def run_test_push():
     print(f"\n✅ Push to '{target_branch}' completed successfully!")
 
     # Step 8: CI & Pull Request Helper
-    if check_ci_presence():
+    ci_detected = check_ci_presence()
+    if ci_detected:
         print("\n" + "-" * 60)
         print("🤖 [CI Detected] GitHub Actions workflow found in `.github/workflows`.")
         print("-" * 60)
@@ -269,5 +270,31 @@ def run_test_push():
                 subprocess.run(["gh", "pr", "create", "--fill"])
         else:
             print("\nTip: Install GitHub CLI (`gh`) to automatically open Pull Requests from DevTool.")
+
+    # Step 9: Optional Merge Back into Main / Master
+    primary_branch = "main" if is_protected_branch else current_branch
+    if target_branch != primary_branch:
+        print("\n" + "-" * 60)
+        merge_choice = input(f"\nMerge '{target_branch}' back into '{primary_branch}' now? (y/n) [default: n]: ").strip().lower()
+        if merge_choice == "y":
+            try:
+                print(f"\nSwitching to '{primary_branch}'...")
+                subprocess.run(["git", "switch", primary_branch], check=True)
+
+                print(f"Merging '{target_branch}' into '{primary_branch}'...")
+                subprocess.run(["git", "merge", target_branch], check=True)
+
+                print(f"Pushing updated '{primary_branch}' to remote...")
+                subprocess.run(["git", "push"], check=True)
+                print(f"\n✅ Successfully merged '{target_branch}' into '{primary_branch}' and pushed!")
+
+                delete_choice = input(f"\nDelete local feature branch '{target_branch}'? (y/n) [default: y]: ").strip().lower()
+                if delete_choice != "n":
+                    subprocess.run(["git", "branch", "-d", target_branch], check=True)
+                    print(f"Deleted local branch '{target_branch}'.")
+
+            except subprocess.CalledProcessError as e:
+                print(f"\n❌ Error during merge: {e}")
+                print(f"Please resolve any conflicts or issues on branch '{primary_branch}'.")
 
     print("\n🎉 Verified test & push pipeline completed!")

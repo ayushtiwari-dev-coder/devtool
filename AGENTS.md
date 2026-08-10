@@ -129,6 +129,7 @@ Terminal-based interactive loops using input selection:
    - Checks active Git branch. If on `main`/`master`, mandates creating a new feature branch (`git switch -c <name>`).
    - Stages (`git add .`), prompts for commit message, commits (`git commit -m`), and pushes to remote (`git push -u origin <branch>`).
    - Detects GitHub Actions CI workflows (`.github/workflows`) and offers pull request creation via GitHub CLI (`gh pr create`).
+   - Interactively prompts to merge feature branch back into primary branch (`main`/`master`), pushes updated main, and offers cleanup of local feature branch (`git branch -d`).
 
 ---
 

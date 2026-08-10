@@ -264,7 +264,7 @@ def test_run_test_push_failure_aborts(capsys):
 
 def test_run_test_push_success_main_branch(capsys):
     with patch("dev_tools.commands.test_push.auto_detect_test_command", return_value="pytest"), \
-         patch("builtins.input", side_effect=["", "feat/my-feature", "fix issue", "n"]), \
+         patch("builtins.input", side_effect=["", "feat/my-feature", "fix issue", "n", "n"]), \
          patch("subprocess.run") as mock_run, \
          patch("subprocess.check_output") as mock_chk, \
          patch("dev_tools.commands.test_push.check_ci_presence", return_value=True), \
@@ -289,3 +289,26 @@ def test_run_test_push_success_main_branch(capsys):
         captured = capsys.readouterr()
         assert "ALL TESTS PASSED SUCCESSFULLY!" in captured.out
         assert "Push to 'feat/my-feature' completed successfully!" in captured.out
+
+
+def test_run_test_push_with_merge_to_main(capsys):
+    with patch("dev_tools.commands.test_push.auto_detect_test_command", return_value="pytest"), \
+         patch("builtins.input", side_effect=["", "feat/auto-merge", "commit message", "y", "y"]), \
+         patch("subprocess.run") as mock_run, \
+         patch("subprocess.check_output") as mock_chk, \
+         patch("dev_tools.commands.test_push.check_ci_presence", return_value=False):
+        
+        mock_proc = MagicMock()
+        mock_proc.returncode = 0
+        mock_run.return_value = mock_proc
+
+        mock_chk.side_effect = [
+            "/mock/repo",
+            "main",
+            " M file.py",
+            "origin/feat/auto-merge"
+        ]
+
+        run_test_push()
+        captured = capsys.readouterr()
+        assert "Successfully merged 'feat/auto-merge' into 'main' and pushed!" in captured.out
