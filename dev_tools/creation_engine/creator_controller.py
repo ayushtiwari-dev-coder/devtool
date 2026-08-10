@@ -66,39 +66,32 @@ def run_structure_mode():
     if not structure:
         print("\nNo structure provided.")
         return
+
         
     build_structure(structure)
     print("\nStructure created successfully.")
 
-def run_template_mode():
+def run_template_mode():  # <-- SELF-CONTAINED INTERNAL LOOKUP ONLY
     print("\n=== Template Creation Mode ===")
     
-    # Check both the project root (Current Working Directory) and the internal dev_tools folder
-    cwd_templates = Path.cwd() / "templates"
-    local_templates = Path(__file__).resolve().parent.parent / "templates"
+    # Force the path to look ONLY inside your dev_tools/templates/ folder
+    templates_dir = Path(__file__).resolve().parent.parent / "templates"
     
-    # Use the root templates directory if it exists and has content, otherwise use fallback
-    if cwd_templates.exists() and any(cwd_templates.iterdir()):
-        templates_dir = cwd_templates
-    else:
-        templates_dir = local_templates
-        
-    # Auto-create the directory if neither exists
+    # Auto-create the templates folder inside dev_tools if it doesn't exist
     if not templates_dir.exists():
         templates_dir.mkdir(parents=True, exist_ok=True)
-        print(f"Created templates directory at: {templates_dir}")
-        print("Please place your template folders inside it.")
+        print(f"\nCreated templates folder inside your DevTool at:")
+        print(f"  {templates_dir}")
+        print("\nPlease paste your template folders directly inside that folder.")
         return
 
-    # Scan the selected directory for folders
+    # Scan the internal templates directory for folders
     templates = [f for f in templates_dir.iterdir() if f.is_dir()]
     
     if not templates:
-        # If no templates are found, print BOTH search paths so you can see where Python looked
-        print(f"\nNo templates found. We searched in:")
-        print(f"  1. Project Root: {cwd_templates}")
-        print(f"  2. DevTool Folder: {local_templates}")
-        print("\nPlease make sure your boilerplate folder is pasted inside one of those directories.")
+        # If empty, print the exact absolute path where the templates MUST go
+        print(f"\nNo templates found! Please make sure your template folders are pasted inside:")
+        print(f"  {templates_dir}")
         return
 
     # Print the available templates to choose from
@@ -126,7 +119,7 @@ def run_template_mode():
 
     print(f"\nGenerating template in '{dest_path}'...")
     try:
-        # Hand off the file operations to your new creation engine
+        # Hand off the file operations to your creation engine
         copy_template(selected_template, dest_path)
         print(f"\nSuccessfully generated '{selected_template.name}' template inside '{dest_input}'!")
     except Exception as e:

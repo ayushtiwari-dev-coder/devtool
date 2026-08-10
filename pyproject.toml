@@ -4,3 +4,7 @@ version="0.1.0"
 
 [project.scripts]
 devtool="dev_tools.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["dev_tools/templates"]
