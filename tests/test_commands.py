@@ -11,6 +11,7 @@ from dev_tools.commands.test_push import (
     auto_detect_test_command,
     parse_test_failure_output,
     check_ci_presence,
+    get_primary_branch,
     run_test_push
 )
 
@@ -312,3 +313,46 @@ def test_run_test_push_with_merge_to_main(capsys):
         run_test_push()
         captured = capsys.readouterr()
         assert "Successfully merged 'feat/auto-merge' into 'main' and pushed!" in captured.out
+
+
+def test_get_primary_branch():
+    assert get_primary_branch("main") == "main"
+    assert get_primary_branch("master") == "master"
+    
+    with patch("subprocess.check_output", return_value="* feat/foo\n  main\n  dev"):
+        assert get_primary_branch("feat/foo") == "main"
+
+    with patch("subprocess.check_output", return_value="* feat/foo\n  master\n  dev"):
+        assert get_primary_branch("feat/foo") == "master"
+
+
+def test_run_test_push_feature_branch_merge_to_main(capsys):
+    with patch("dev_tools.commands.test_push.auto_detect_test_command", return_value="pytest"), \
+         patch("builtins.input", side_effect=["", "1", "commit message", "y", "n"]), \
+         patch("subprocess.run") as mock_run, \
+         patch("subprocess.check_output") as mock_chk, \
+         patch("dev_tools.commands.test_push.check_ci_presence", return_value=False):
+        
+        mock_proc = MagicMock()
+        mock_proc.returncode = 0
+        mock_run.return_value = mock_proc
+
+        # check_output sequence:
+        # 1: repo top level
+        # 2: current branch ("feat/my-feature")
+        # 3: status short
+        # 4: rev-parse @{u}
+        # 5: git branch (inside get_primary_branch)
+        mock_chk.side_effect = [
+            "/mock/repo",
+            "feat/my-feature",
+            " M file.py",
+            "origin/feat/my-feature",
+            "* feat/my-feature\n  main\n"
+        ]
+
+        run_test_push()
+        captured = capsys.readouterr()
+        assert "Successfully merged 'feat/my-feature' into 'main' and pushed!" in captured.out
+
+

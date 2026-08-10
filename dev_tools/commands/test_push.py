@@ -85,6 +85,31 @@ def parse_test_failure_output(output: str) -> dict:
     }
 
 
+def get_primary_branch(current_branch: str) -> str:
+    """
+    Determines the repository's primary branch ('main' or 'master').
+    If current_branch is already main/master, returns it.
+    Otherwise, checks local git branches for 'main' or 'master'.
+    """
+    if current_branch in ["main", "master"]:
+        return current_branch
+
+    try:
+        branches_output = subprocess.check_output(
+            ["git", "branch"],
+            text=True
+        ).strip()
+        branches = [b.strip().lstrip("* ").strip() for b in branches_output.splitlines()]
+        if "main" in branches:
+            return "main"
+        if "master" in branches:
+            return "master"
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+
+    return "main"
+
+
 def check_ci_presence() -> bool:
     """
     Checks if the project has CI configuration (e.g. GitHub Actions workflows).
@@ -272,7 +297,7 @@ def run_test_push():
             print("\nTip: Install GitHub CLI (`gh`) to automatically open Pull Requests from DevTool.")
 
     # Step 9: Optional Merge Back into Main / Master
-    primary_branch = "main" if is_protected_branch else current_branch
+    primary_branch = get_primary_branch(current_branch)
     if target_branch != primary_branch:
         print("\n" + "-" * 60)
         merge_choice = input(f"\nMerge '{target_branch}' back into '{primary_branch}' now? (y/n) [default: n]: ").strip().lower()
