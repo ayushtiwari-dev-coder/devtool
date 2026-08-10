@@ -317,6 +317,15 @@ def run_test_push():
                 if delete_choice != "n":
                     subprocess.run(["git", "branch", "-d", target_branch], check=True)
                     print(f"Deleted local branch '{target_branch}'.")
+                    print(f"Pulling latest '{primary_branch}' from origin...")
+                    subprocess.run(["git", "pull", "origin", primary_branch], check=True)
+                    print(f"Now on branch '{primary_branch}' with latest remote changes.")
+                else:
+                    print(f"\nSwitching back to feature branch '{target_branch}'...")
+                    subprocess.run(["git", "switch", target_branch], check=True)
+                    print(f"Pulling latest '{primary_branch}' from origin into '{target_branch}'...")
+                    subprocess.run(["git", "pull", "origin", primary_branch], check=True)
+                    print(f"✅ Branch '{target_branch}' is now up-to-date with '{primary_branch}'!")
 
             except subprocess.CalledProcessError as e:
                 print(f"\n❌ Error during merge: {e}")

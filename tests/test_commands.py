@@ -313,6 +313,7 @@ def test_run_test_push_with_merge_to_main(capsys):
         run_test_push()
         captured = capsys.readouterr()
         assert "Successfully merged 'feat/auto-merge' into 'main' and pushed!" in captured.out
+        assert "Now on branch 'main' with latest remote changes." in captured.out
 
 
 def test_get_primary_branch():
@@ -354,5 +355,7 @@ def test_run_test_push_feature_branch_merge_to_main(capsys):
         run_test_push()
         captured = capsys.readouterr()
         assert "Successfully merged 'feat/my-feature' into 'main' and pushed!" in captured.out
+        assert "Branch 'feat/my-feature' is now up-to-date with 'main'!" in captured.out
+
 
 
